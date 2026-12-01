@@ -38,9 +38,9 @@ export function GET() {
     })),
     training: {
       programsUrl: url('/programs'),
-      registerUrl: url('/register'),
+      registerUrl: url('/enroll'),
       howToRegister:
-        'To join a program, fill in the registration form on the Register page and the hub will contact you about the next intake, fees and payment options (flexible payment options are available). Online courses on KAD Learn can be enrolled in directly on each course page.',
+        'To join a program, fill in the enrolment form on the Enroll Now page (Regular courses or SIWES / IT) and the hub will contact you about the next intake, fees and payment options (flexible payment options are available). Online courses on KAD Learn can be enrolled in directly on each course page.',
     },
     incubation,
     events: events.map((e) => ({
