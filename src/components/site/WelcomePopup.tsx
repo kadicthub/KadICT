@@ -65,11 +65,11 @@ export function WelcomePopup() {
           <FlyerCarousel flyers={flyers} />
           <div className="grid gap-2 sm:grid-cols-2">
             <Link
-              href="/enroll"
+              href="/register"
               onClick={close}
               className={cn(buttonVariants({ size: 'lg' }), 'h-11 text-base')}
             >
-              <UserPlus aria-hidden="true" /> Enroll now
+              <UserPlus aria-hidden="true" /> Register now
             </Link>
             <Link
               href="/programs"

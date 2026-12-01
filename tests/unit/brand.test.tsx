@@ -6,11 +6,14 @@ import { SiteHeader } from '@/components/brand/SiteHeader';
 import { siteHref } from '@/lib/brand';
 
 describe('the shared brand on kadhub.ng', () => {
-  it('keeps hub links local and has no Courses link in the menu', () => {
+  it('keeps hub links local and sends Courses to KAD Learn', () => {
     render(<SiteHeader current="hub" actions={null} />);
     expect(screen.getByRole('link', { name: 'Programs' })).toHaveAttribute('href', '/programs');
     expect(screen.getByRole('link', { name: 'Programs' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.queryByRole('link', { name: 'Courses' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Courses' })).toHaveAttribute(
+      'href',
+      'https://learn.kadhub.ng/courses',
+    );
     expect(screen.getByRole('link', { name: 'KAD ICT Hub' })).toHaveAttribute('href', '/');
     expect(screen.queryByRole('link', { name: 'Learn' })).toBeNull();
   });

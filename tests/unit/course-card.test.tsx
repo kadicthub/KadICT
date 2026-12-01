@@ -23,7 +23,7 @@ describe('CourseCard', () => {
       'href',
       'https://learn.kadhub.ng/courses/networking',
     );
-    expect(screen.queryByText('Next intake to be announced')).not.toBeInTheDocument();
+    expect(screen.getByText('Next intake to be announced')).toBeInTheDocument();
     expect(screen.getByText('By KAD ICT Hub')).toBeInTheDocument();
   });
 });

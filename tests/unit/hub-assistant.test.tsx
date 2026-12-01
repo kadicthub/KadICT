@@ -39,6 +39,6 @@ describe('/hub-facts.json', () => {
     expect(facts.services.map((s) => s.title)).toContain('ERP Systems');
     expect(facts.services[0]?.url).toMatch(/^https:\/\/www\.kadhub\.ng\/services\//);
     expect(facts.contact.email).toBe('info@kadhub.ng');
-    expect(facts.training.registerUrl).toBe('https://www.kadhub.ng/enroll');
+    expect(facts.training.registerUrl).toBe('https://www.kadhub.ng/register');
   });
 });

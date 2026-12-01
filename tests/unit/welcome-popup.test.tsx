@@ -26,7 +26,7 @@ describe('WelcomePopup', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     act(() => vi.advanceTimersByTime(1000));
     expect(screen.getByRole('dialog', { name: 'Welcome to KAD ICT Hub!' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Enroll now/ })).toHaveAttribute('href', '/enroll');
+    expect(screen.getByRole('link', { name: /Register now/ })).toHaveAttribute('href', '/register');
     expect(screen.getByRole('link', { name: /View courses/ })).toHaveAttribute('href', '/programs');
     expect(screen.getByRole('link', { name: 'Data Analytics course flyer' })).toHaveAttribute(
       'href',
