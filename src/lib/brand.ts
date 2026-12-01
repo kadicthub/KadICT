@@ -42,7 +42,7 @@ export const brand = {
 export const primaryNav: BrandLink[] = [
   { label: 'About', site: 'hub', path: '/about' },
   { label: 'Services', site: 'hub', path: '/services' },
-  { label: 'Programs', site: 'hub', path: '/programs' },
+  { label: 'Courses', site: 'hub', path: '/programs' },
   { label: 'Startups', site: 'hub', path: '/startups' },
   { label: 'Events', site: 'hub', path: '/events' },
   { label: 'Contact', site: 'hub', path: '/contact' },
