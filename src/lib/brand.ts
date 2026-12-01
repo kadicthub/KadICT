@@ -43,7 +43,6 @@ export const primaryNav: BrandLink[] = [
   { label: 'About', site: 'hub', path: '/about' },
   { label: 'Services', site: 'hub', path: '/services' },
   { label: 'Programs', site: 'hub', path: '/programs' },
-  { label: 'Courses', site: 'learn', path: '/courses' },
   { label: 'Startups', site: 'hub', path: '/startups' },
   { label: 'Events', site: 'hub', path: '/events' },
   { label: 'Contact', site: 'hub', path: '/contact' },
@@ -66,7 +65,7 @@ export const footerNav: { heading: string; links: BrandLink[] }[] = [
       { label: 'Training programs', site: 'hub', path: '/programs' },
       { label: 'Online courses', site: 'learn', path: '/courses' },
       { label: 'My learning', site: 'learn', path: '/dashboard' },
-      { label: 'Register for training', site: 'hub', path: '/register' },
+      { label: 'Enroll now', site: 'hub', path: '/enroll' },
     ],
   },
 ];

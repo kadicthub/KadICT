@@ -13,7 +13,7 @@ const PAGES = [
   '/stemfest',
   '/challenge',
   '/contact',
-  '/register',
+  '/enroll',
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
