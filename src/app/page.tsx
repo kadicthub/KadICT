@@ -56,10 +56,10 @@ export default async function HomePage() {
               Explore courses
             </Link>
             <Link
-              href="/register"
+              href="/enroll"
               className={cn(buttonVariants({ size: 'lg', variant: 'outline' }), onBrandOutline)}
             >
-              Apply now
+              Enroll now
             </Link>
           </div>
         </Container>

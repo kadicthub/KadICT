@@ -88,6 +88,7 @@ export function EnrollForm() {
         <legend className="text-sm font-medium">Programme</legend>
         <div className="grid gap-3 sm:grid-cols-2">
           {programmeTypes.map((type) => (
+            // eslint-disable-next-line jsx-a11y/label-has-associated-control -- the label text is rendered from data, which the rule cannot see
             <label
               key={type.value}
               className="flex cursor-pointer items-start gap-3 rounded-lg border bg-background p-3 text-sm has-[:checked]:border-primary has-[:checked]:bg-accent has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"

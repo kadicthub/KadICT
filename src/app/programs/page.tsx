@@ -42,7 +42,7 @@ const digitalMarketingCourse: LmsCourse = {
   slug: 'digital-marketing',
   title: 'Digital Marketing',
   summary: 'Duration: 2 months.',
-  url: '/register',
+  url: '/enroll',
   coverUrl: '/images/computer-lab.jpg',
   category: { name: 'Marketing', slug: 'marketing' },
   teacher: 'KAD ICT Hub',
@@ -141,10 +141,10 @@ export default async function ProgramsPage() {
             </Link>{' '}
             or{' '}
             <Link
-              href="/register"
+              href="/enroll"
               className="font-medium text-primary underline-offset-4 hover:underline"
             >
-              register your interest
+              enroll now
             </Link>
             .
           </p>

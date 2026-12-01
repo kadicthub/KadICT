@@ -89,6 +89,7 @@ export async function POST(request: Request) {
 
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
+    // eslint-disable-next-line no-console -- server-side log so a missing key is visible in deployment logs
     console.error('Enrolment enquiry not sent: RESEND_API_KEY is not set.');
     return Response.json(
       {
@@ -121,6 +122,7 @@ export async function POST(request: Request) {
   });
 
   if (!response.ok) {
+    // eslint-disable-next-line no-console -- server-side log so Resend failures are visible in deployment logs
     console.error('Resend rejected the enrolment enquiry:', response.status, await response.text());
     return Response.json(
       { error: 'We could not send your enquiry. Please try again in a moment.' },
