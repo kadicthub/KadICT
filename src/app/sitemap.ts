@@ -14,6 +14,7 @@ const PAGES = [
   '/challenge',
   '/contact',
   '/enroll',
+  '/teacher-training',
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
