@@ -1,4 +1,5 @@
 import { contact } from '@/lib/brand';
+import { pool } from '@/lib/db';
 import {
   availabilityOptions,
   deviceOptions,
@@ -130,6 +131,38 @@ function render(payload: TeacherRegistrationPayload) {
   return { html, plain };
 }
 
+async function saveRegistration(payload: TeacherRegistrationPayload) {
+  const { rows } = await pool.query<{ id: string }>(
+    `INSERT INTO teacher_training_registrations
+      (first_name, surname, gender, phone, email, school_name, school_type, lga, school_address,
+       teaching_position, subjects, experience, skill_level, areas, device, available, message)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
+     RETURNING id`,
+    [
+      payload.firstName,
+      payload.surname,
+      payload.gender,
+      payload.phone,
+      payload.email,
+      payload.schoolName,
+      payload.schoolType,
+      payload.lga,
+      payload.schoolAddress,
+      payload.teachingPosition,
+      payload.subjects,
+      payload.experience,
+      payload.skillLevel,
+      payload.areas.join(', '),
+      payload.device,
+      payload.available,
+      payload.message ?? null,
+    ],
+  );
+  const inserted = rows[0];
+  if (!inserted) throw new Error('Teacher registration insert returned no row.');
+  return inserted.id;
+}
+
 export async function POST(request: Request) {
   let body: unknown;
   try {
@@ -160,6 +193,18 @@ export async function POST(request: Request) {
     );
   }
 
+  let registrationId: string;
+  try {
+    registrationId = await saveRegistration(payload);
+  } catch (error) {
+    // eslint-disable-next-line no-console -- server-side log so database failures are visible in deployment logs
+    console.error('Teacher registration could not be saved:', error);
+    return Response.json(
+      { error: `We could not save your registration. Please try again or email ${contact.email}.` },
+      { status: 500 },
+    );
+  }
+
   const { html, plain } = render(payload);
 
   const response = await fetch('https://api.resend.com/emails', {
@@ -181,6 +226,7 @@ export async function POST(request: Request) {
   if (!response.ok) {
     // eslint-disable-next-line no-console -- server-side log so Resend failures are visible in deployment logs
     console.error('Resend rejected the teacher registration:', response.status, await response.text());
+    await pool.query('DELETE FROM teacher_training_registrations WHERE id = $1', [registrationId]);
     return Response.json(
       { error: 'We could not send your registration. Please try again in a moment.' },
       { status: 502 },
