@@ -1,5 +1,5 @@
 import { contact } from '@/lib/brand';
-import { releaseSeat, reserveSeat } from '@/lib/teacher-seats';
+import { pool } from '@/lib/db';
 import {
   availabilityOptions,
   deviceOptions,
@@ -131,6 +131,38 @@ function render(payload: TeacherRegistrationPayload) {
   return { html, plain };
 }
 
+async function saveRegistration(payload: TeacherRegistrationPayload) {
+  const { rows } = await pool.query<{ id: string }>(
+    `INSERT INTO teacher_training_registrations
+      (first_name, surname, gender, phone, email, school_name, school_type, lga, school_address,
+       teaching_position, subjects, experience, skill_level, areas, device, available, message)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
+     RETURNING id`,
+    [
+      payload.firstName,
+      payload.surname,
+      payload.gender,
+      payload.phone,
+      payload.email,
+      payload.schoolName,
+      payload.schoolType,
+      payload.lga,
+      payload.schoolAddress,
+      payload.teachingPosition,
+      payload.subjects,
+      payload.experience,
+      payload.skillLevel,
+      payload.areas.join(', '),
+      payload.device,
+      payload.available,
+      payload.message ?? null,
+    ],
+  );
+  const inserted = rows[0];
+  if (!inserted) throw new Error('Teacher registration insert returned no row.');
+  return inserted.id;
+}
+
 export async function POST(request: Request) {
   let body: unknown;
   try {
@@ -149,20 +181,8 @@ export async function POST(request: Request) {
     return Response.json({ error: payload }, { status: 400 });
   }
 
-  // Reserve before sending so the last seat cannot be sold twice. Released again below if sending fails.
-  const seatReserved = await reserveSeat(payload.gender);
-  if (!seatReserved) {
-    return Response.json(
-      {
-        error: `Registrations for ${genderLabel(payload.gender).toLowerCase()} teachers are now closed. Thank you for your interest.`,
-      },
-      { status: 409 },
-    );
-  }
-
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
-    await releaseSeat(payload.gender);
     // eslint-disable-next-line no-console -- server-side log so a missing key is visible in deployment logs
     console.error('Teacher registration not sent: RESEND_API_KEY is not set.');
     return Response.json(
@@ -173,34 +193,40 @@ export async function POST(request: Request) {
     );
   }
 
-  const { html, plain } = render(payload);
-
-  let response: Response;
+  let registrationId: string;
   try {
-    response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: process.env.RESEND_FROM_EMAIL || 'KAD ICT Hub <onboarding@resend.dev>',
-        to: [process.env.ENROLL_TO_EMAIL || contact.email],
-        reply_to: payload.email,
-        subject: `Teacher training registration: ${payload.firstName} ${payload.surname} (${genderLabel(payload.gender)})`,
-        html,
-        text: plain,
-      }),
-    });
+    registrationId = await saveRegistration(payload);
   } catch (error) {
-    await releaseSeat(payload.gender);
-    throw error;
+    // eslint-disable-next-line no-console -- server-side log so database failures are visible in deployment logs
+    console.error('Teacher registration could not be saved:', error);
+    return Response.json(
+      { error: `We could not save your registration. Please try again or email ${contact.email}.` },
+      { status: 500 },
+    );
   }
 
+  const { html, plain } = render(payload);
+
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: process.env.RESEND_FROM_EMAIL || 'KAD ICT Hub <onboarding@resend.dev>',
+      to: [process.env.ENROLL_TO_EMAIL || contact.email],
+      reply_to: payload.email,
+      subject: `Teacher training registration: ${payload.firstName} ${payload.surname} (${genderLabel(payload.gender)})`,
+      html,
+      text: plain,
+    }),
+  });
+
   if (!response.ok) {
-    await releaseSeat(payload.gender);
     // eslint-disable-next-line no-console -- server-side log so Resend failures are visible in deployment logs
     console.error('Resend rejected the teacher registration:', response.status, await response.text());
+    await pool.query('DELETE FROM teacher_training_registrations WHERE id = $1', [registrationId]);
     return Response.json(
       { error: 'We could not send your registration. Please try again in a moment.' },
       { status: 502 },
