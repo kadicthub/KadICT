@@ -1,5 +1,4 @@
 import { contact } from '@/lib/brand';
-import { releaseSeat, reserveSeat } from '@/lib/teacher-seats';
 import {
   availabilityOptions,
   deviceOptions,
@@ -149,20 +148,8 @@ export async function POST(request: Request) {
     return Response.json({ error: payload }, { status: 400 });
   }
 
-  // Reserve before sending so the last seat cannot be sold twice. Released again below if sending fails.
-  const seatReserved = await reserveSeat(payload.gender);
-  if (!seatReserved) {
-    return Response.json(
-      {
-        error: `Registrations for ${genderLabel(payload.gender).toLowerCase()} teachers are now closed. Thank you for your interest.`,
-      },
-      { status: 409 },
-    );
-  }
-
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
-    await releaseSeat(payload.gender);
     // eslint-disable-next-line no-console -- server-side log so a missing key is visible in deployment logs
     console.error('Teacher registration not sent: RESEND_API_KEY is not set.');
     return Response.json(
@@ -175,30 +162,23 @@ export async function POST(request: Request) {
 
   const { html, plain } = render(payload);
 
-  let response: Response;
-  try {
-    response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: process.env.RESEND_FROM_EMAIL || 'KAD ICT Hub <onboarding@resend.dev>',
-        to: [process.env.ENROLL_TO_EMAIL || contact.email],
-        reply_to: payload.email,
-        subject: `Teacher training registration: ${payload.firstName} ${payload.surname} (${genderLabel(payload.gender)})`,
-        html,
-        text: plain,
-      }),
-    });
-  } catch (error) {
-    await releaseSeat(payload.gender);
-    throw error;
-  }
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: process.env.RESEND_FROM_EMAIL || 'KAD ICT Hub <onboarding@resend.dev>',
+      to: [process.env.ENROLL_TO_EMAIL || contact.email],
+      reply_to: payload.email,
+      subject: `Teacher training registration: ${payload.firstName} ${payload.surname} (${genderLabel(payload.gender)})`,
+      html,
+      text: plain,
+    }),
+  });
 
   if (!response.ok) {
-    await releaseSeat(payload.gender);
     // eslint-disable-next-line no-console -- server-side log so Resend failures are visible in deployment logs
     console.error('Resend rejected the teacher registration:', response.status, await response.text());
     return Response.json(
