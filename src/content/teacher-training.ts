@@ -1,5 +1,6 @@
 export const totalPlaces = 20;
 export const placesPerGender = 10;
+export const registrationOpen = false;
 
 export const genderOptions = [
   { value: 'female', label: 'Female' },
