@@ -2,8 +2,6 @@ import type { Metadata } from 'next';
 import { Container } from '@/components/site/Container';
 import { PageHero } from '@/components/site/PageHero';
 import { TeacherTrainingForm } from '@/components/site/TeacherTrainingForm';
-import { contact } from '@/lib/brand';
-import { registrationOpen } from '@/content/teacher-training';
 
 export const metadata: Metadata = {
   title: 'Teacher Digital Skills & AI Training',
@@ -23,20 +21,7 @@ export default function TeacherTrainingPage() {
       />
       <Container className="max-w-3xl space-y-10 py-16">
         <section aria-label="Teacher registration form" className="rounded-xl border bg-card p-6 md:p-8">
-          {registrationOpen ? (
-            <TeacherTrainingForm />
-          ) : (
-            <div className="space-y-3">
-              <h2 className="font-heading text-2xl font-semibold">Registration is closed</h2>
-              <p className="text-muted-foreground">
-                Thank you for your interest. Registration for this training has closed. For questions, email{' '}
-                <a href={`mailto:${contact.email}`} className="underline underline-offset-4">
-                  {contact.email}
-                </a>
-                .
-              </p>
-            </div>
-          )}
+          <TeacherTrainingForm />
         </section>
       </Container>
     </>

@@ -6,7 +6,6 @@ import {
   digitalSkillLevels,
   experienceLevels,
   genderOptions,
-  registrationOpen,
   schoolTypes,
   trainingAreas,
   type TeacherRegistrationPayload,
@@ -165,10 +164,6 @@ async function saveRegistration(payload: TeacherRegistrationPayload) {
 }
 
 export async function POST(request: Request) {
-  if (!registrationOpen) {
-    return Response.json({ error: 'Registration for this training is closed.' }, { status: 403 });
-  }
-
   let body: unknown;
   try {
     body = await request.json();
